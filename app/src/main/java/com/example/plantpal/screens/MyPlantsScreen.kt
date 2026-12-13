@@ -7,18 +7,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import data.Plant
 
 @Composable
 fun MyPlantsScreen(
+    plants: List<Plant>,
     onBackClick: () -> Unit,
-    onPlantClick: () -> Unit,
+    onPlantClick: (Int) -> Unit,
     onAddPlantClick: () -> Unit
 ){
-    val plants = listOf(
-        "Irish lily",
-        "Audrey",
-        "idk put more plants here"
-    )
     Column(modifier = Modifier.fillMaxSize()
         .padding(16.dp)) {
         Text(text = "My Plants",
@@ -33,14 +30,23 @@ fun MyPlantsScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.weight(1f)
         ) {
-            items(plants) {plant -> Card(
-                onClick = onPlantClick,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = plant,
-                    modifier = Modifier.padding(16.dp))
-            }}
+            items(plants) { plant ->
+                Card(
+                    //uses the id to get plant details for a specific plant in db
+                    onClick = { onPlantClick(plant.id) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = plant.name,
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Text("Species: ${plant.species}")
+                        Text("Location: ${plant.location}")
+                        Text("Water every ${plant.wateringInterval} days")
+                    }
+                }
+            }
         }
         Button(
             onClick = onBackClick,

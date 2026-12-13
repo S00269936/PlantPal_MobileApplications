@@ -5,42 +5,44 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import data.Plant
 
 @Composable
 fun PlantDetailsScreen(
+    plant: Plant,
     onBackClick: () -> Unit
-){
+) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize()
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
             text = "Plant Details",
-            style = MaterialTheme.typography.headlineMedium)
-
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "fill details here",
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(text = plant.name,
                     style = MaterialTheme.typography.titleLarge
                 )
-                Text("x")
-                Text("y")
-                Text("z")
+                Text("Species: ${plant.species}")
+                Text("Location: ${plant.location}")
+                Text("Watering: Every ${plant.wateringInterval} days")
             }
         }
         Button(
             onClick = {},
             modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Edit plant")
-        }
+        ) { Text("Edit Plant") }
         Button(
             onClick = {},
             modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Delete Plant")
-        }
+        ) { Text("Delete Plant") }
         Button(
             onClick = onBackClick,
             modifier = Modifier.fillMaxWidth()

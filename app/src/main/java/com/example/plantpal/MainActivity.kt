@@ -55,23 +55,32 @@ class MainActivity : ComponentActivity() {
                         }
                         composable("myplants") {
                             MyPlantsScreen(
+                                plants = plants, //passes list from viewmodel
                                 onBackClick = {
                                     navController.popBackStack()
                                 },
-                                onPlantClick = {
-                                    navController.navigate("plantdetails")
+                                onPlantClick = { id ->
+                                    navController.navigate("plantdetails/$id")
+                                    //passes id to get specific plant deets
                                 },
                                 onAddPlantClick = {
                                     navController.navigate("plantform")
                                 }
                             )
                         }
-                        composable("plantdetails") {
-                            PlantDetailsScreen(
-                                onBackClick = {
-                                    navController.popBackStack()
-                                }
-                            )
+                        composable("plantdetails/{id}") {
+                            //gets plant id and convers to an int, or null
+                            backStackEntry ->
+                            val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
+                            val plant = plants.find { it.id == id }
+                            if (plant != null) {
+                                PlantDetailsScreen(
+                                    plant = plant,
+                                    onBackClick = {
+                                        navController.popBackStack()
+                                    }
+                                )
+                            }
                         }
                         composable("plantform") {
                             PlantFormScreen(
