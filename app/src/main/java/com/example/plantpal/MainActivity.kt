@@ -18,9 +18,12 @@ import com.example.plantpal.screens.PlantDetailsScreen
 import com.example.plantpal.screens.PlantFormScreen
 import com.example.plantpal.screens.CareScheduleScreen
 import com.example.plantpal.screens.EnvironmentScreen
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 class MainActivity : ComponentActivity() {
-
+    private val plantViewModel: PlantViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -28,6 +31,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             PlantPalTheme {
                 val navController = rememberNavController()
+                val plants by plantViewModel.plants.collectAsStateWithLifecycle()
                 Scaffold(
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
@@ -72,6 +76,9 @@ class MainActivity : ComponentActivity() {
                         composable("plantform") {
                             PlantFormScreen(
                                 onBackClick = {
+                                    navController.popBackStack() },
+                                onSaveClick = { name, species, location, wateringInterval ->
+                                    plantViewModel.addPlant(name, species, location, wateringInterval)
                                     navController.popBackStack()
                                 }
                             )

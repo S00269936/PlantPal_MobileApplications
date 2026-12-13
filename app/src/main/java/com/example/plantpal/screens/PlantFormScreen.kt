@@ -10,7 +10,9 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun PlantFormScreen(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onSaveClick: (String, String, String, Int) -> Unit
+    //name, species, location, watering interval
 ){
     var name by remember { mutableStateOf("") }
     var species by remember { mutableStateOf("") }
@@ -42,15 +44,17 @@ fun PlantFormScreen(
             label = {Text("Watering Interval (Days)")}, modifier = Modifier.fillMaxWidth()
         )
         Button(
-            onClick = onBackClick,
+            onClick = {
+                onSaveClick(name, species, location, wateringInterval.toInt())
+            },
             enabled = name.isNotBlank() &&
-            species.isNotBlank() &&
-            location.isNotBlank() &&
-                    (wateringInterval.toIntOrNull() ?:0)>0,
-        modifier = Modifier.fillMaxWidth()
+                    species.isNotBlank() &&
+                    location.isNotBlank() &&
+                    (wateringInterval.toIntOrNull() ?: 0) > 0,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text("Save Plant")
-    }
+        }
         Button(
             onClick = onBackClick,
             modifier = Modifier.fillMaxWidth()
