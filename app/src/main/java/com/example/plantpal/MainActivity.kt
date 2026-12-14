@@ -26,12 +26,28 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 
+//notifcations
+import android.Manifest
+import android.os.Build
+import android.content.pm.PackageManager
+
 class MainActivity : ComponentActivity() {
     private val plantViewModel: PlantViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         //creates and sets a one time background watering check
         //update it's working :D
         super.onCreate(savedInstanceState)
+        //checks if permissions for notifcations have alr been granted
+        //allows forreminds to be sent through work manager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    1
+                )
+            }
+        }
         val wateringRequest = OneTimeWorkRequestBuilder<WateringBackgroundWorker>().build()
         WorkManager.getInstance(this).enqueue(wateringRequest)
         enableEdgeToEdge()
