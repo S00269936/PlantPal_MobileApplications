@@ -5,9 +5,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import data.Plant
 
 @Composable
 fun DashboardScreen(
+    plants: List<Plant>,
     onMyPlantsClick: () -> Unit,
     onScheduleClick: () -> Unit,
     onEnvironmentClick: () -> Unit
@@ -24,18 +26,20 @@ fun DashboardScreen(
         Text(
             text = "Manage your plants and watering schedules."
         )
-        Card(
+        Card( //subject to change
             modifier = Modifier.fillMaxWidth()
-        )
-        {
+        ) {
             Column(
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = "My Plant Collection",
+                    text = "Total Plants",
                     style = MaterialTheme.typography.titleLarge
                 )
-                Text("Saved plants will appear here.")
+                Text(
+                    text = "${plants.size}", //will get amount of plants saved in db
+                    style = MaterialTheme.typography.headlineMedium
+                )
             }
         }
         Button(

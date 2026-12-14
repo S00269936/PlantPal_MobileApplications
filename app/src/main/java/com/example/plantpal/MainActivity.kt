@@ -42,6 +42,8 @@ class MainActivity : ComponentActivity() {
                     ) {
                         composable("dashboard") {
                             DashboardScreen(
+                                //pass the plants from MyPlantsScreen
+                                plants = plants,
                                 onMyPlantsClick = {
                                     navController.navigate("myplants")
                                 },
@@ -121,6 +123,7 @@ class MainActivity : ComponentActivity() {
                         }
                         composable("careschedule") {
                             CareScheduleScreen(
+                                plants = plants,
                                 onBackClick = {
                                     navController.popBackStack()
                                 }

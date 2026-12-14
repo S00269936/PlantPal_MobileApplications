@@ -5,12 +5,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import data.Plant
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 
 @Composable
 fun CareScheduleScreen(
+    plants: List<Plant>,
     onBackClick: () -> Unit
 ) {
-    var watered by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -22,42 +25,32 @@ fun CareScheduleScreen(
             style = MaterialTheme.typography.headlineMedium
         )
         Text("Upcoming watering tasks")
-        Card(
-            modifier = Modifier.fillMaxWidth()
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f)
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Monstera",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                if (watered) {
-                    Text("Watering completed")
-                }else {
-                    Text("Watering due today")
-                }
-                Button(
-                    onClick = { watered = true },
-                    enabled = !watered
+            items(plants) { plant ->
+                Card(
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Mark as Watered")
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = plant.name,
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Text("Location: ${plant.location}")
+                        Text("Water every ${plant.wateringInterval} days")
+                        Button(
+                            onClick = {},
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Mark as Watered")
+                        }
+                    }
                 }
-            }
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp)
-            ) {
-                Text(
-                    text = "Peace Lily",
-                    style = MaterialTheme.typography.titleLarge
-                )
-
-                Text("Watering due tomorrow")
             }
         }
         Button(
