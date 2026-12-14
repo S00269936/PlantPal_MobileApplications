@@ -10,8 +10,9 @@ import data.Plant
 @Composable
 fun PlantDetailsScreen(
     plant: Plant,
-    onBackClick: () -> Unit
-) {
+    onBackClick: () -> Unit,
+    onEditClick: () -> Unit
+){
     Column(
         modifier = Modifier.fillMaxSize()
             .padding(16.dp),
@@ -36,7 +37,7 @@ fun PlantDetailsScreen(
             }
         }
         Button(
-            onClick = {},
+            onClick = onEditClick,
             modifier = Modifier.fillMaxWidth()
         ) { Text("Edit Plant") }
         Button(

@@ -68,15 +68,38 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
-                        composable("plantdetails/{id}") {
-                            //gets plant id and convers to an int, or null
-                            backStackEntry ->
+                        composable("plantdetails/{id}") { backStackEntry ->
                             val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
+                            //will be plant id or null
                             val plant = plants.find { it.id == id }
                             if (plant != null) {
                                 PlantDetailsScreen(
-                                    plant = plant,
-                                    onBackClick = {
+                                    plant = plant, onBackClick = {
+                                        navController.popBackStack() },
+                                    onEditClick = {
+                                        navController.navigate("editplant/${plant.id}")
+                                        //navigates to update plant
+                                    }
+                                )
+                            }
+                        }
+                        composable("editplant/{id}") { backStackEntry ->
+                            val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
+                            val plant = plants.find { it.id == id }
+                            if (plant != null) {
+                                PlantFormScreen(
+                                    plant = plant, onBackClick = {
+                                        navController.popBackStack() },
+                                    onSaveClick = { name, species, location, wateringInterval ->
+                                        val updatedPlant = plant.copy(
+                                            name = name,
+                                            species = species,
+                                            location = location,
+                                            wateringInterval = wateringInterval
+                                        )
+                                        // copies the existing plant with the updated values
+                                        // while keeping its original ID.
+                                        plantViewModel.updatePlant(updatedPlant)
                                         navController.popBackStack()
                                     }
                                 )

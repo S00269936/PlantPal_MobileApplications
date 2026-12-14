@@ -7,24 +7,28 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import data.Plant
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun PlantFormScreen(
     onBackClick: () -> Unit,
-    onSaveClick: (String, String, String, Int) -> Unit
+    onSaveClick: (String, String, String, Int) -> Unit,
     //name, species, location, watering interval
+    plant: Plant? = null //adding / editing a plant
 ){
-    var name by remember { mutableStateOf("") }
-    var species by remember { mutableStateOf("") }
-    var location by remember { mutableStateOf("") }
-    var wateringInterval by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf(plant?.name ?: "") }
+    var species by rememberSaveable { mutableStateOf(plant?.species ?: "") }
+    var location by rememberSaveable { mutableStateOf(plant?.location ?: "") }
+    var wateringInterval by rememberSaveable { mutableStateOf(plant?.wateringInterval?.toString() ?: "")}
+    //auto populates form with plant details, will also save (hopefully) on rotation
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Add Plant",
+            text = if (plant == null) "Add Plant" else "Edit Plant",
             style = MaterialTheme.typography.headlineMedium
         )
         OutlinedTextField(
@@ -53,7 +57,7 @@ fun PlantFormScreen(
                     (wateringInterval.toIntOrNull() ?: 0) > 0,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Save Plant")
+            Text(if (plant == null) "Save Plant" else "Update Plant")
         }
         Button(
             onClick = onBackClick,
