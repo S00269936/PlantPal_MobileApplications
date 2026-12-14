@@ -62,4 +62,7 @@ dependencies {
     //for the lifecycle
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.ktx)
+
+    //work manager
+    implementation(libs.work.runtime.ktx)
 }

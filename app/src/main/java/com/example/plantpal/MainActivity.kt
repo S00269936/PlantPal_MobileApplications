@@ -22,12 +22,19 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+//background worker
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+
 class MainActivity : ComponentActivity() {
     private val plantViewModel: PlantViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
+        //creates and sets a one time background watering check
+        //update it's working :D
         super.onCreate(savedInstanceState)
+        val wateringRequest = OneTimeWorkRequestBuilder<WateringBackgroundWorker>().build()
+        WorkManager.getInstance(this).enqueue(wateringRequest)
         enableEdgeToEdge()
-
         setContent {
             PlantPalTheme {
                 val navController = rememberNavController()
