@@ -9,10 +9,17 @@ import data.Plant
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 
+//calculating watering date
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
 @Composable
 fun CareScheduleScreen(
     plants: List<Plant>,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    //passes plant back to main after watered is pressed
+    onWateredClick: (Plant) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -30,6 +37,12 @@ fun CareScheduleScreen(
             modifier = Modifier.weight(1f)
         ) {
             items(plants) { plant ->
+                //calculates next watering by adding watering interval in miliseconds
+                //to last watered time
+                //86400000L = 24 hours
+                val nextWatering = plant.lastWatered + (plant.wateringInterval * 86400000L)
+                val currentTime = System.currentTimeMillis()
+                val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                 Card(
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -43,8 +56,19 @@ fun CareScheduleScreen(
                         )
                         Text("Location: ${plant.location}")
                         Text("Water every ${plant.wateringInterval} days")
+                        if (plant.lastWatered == 0L) {
+                            Text("Not yet watered")
+                        } else {
+                            Text("Last watered: ${dateFormat.format(Date(plant.lastWatered))}")
+                            Text("Next watering: ${dateFormat.format(Date(nextWatering))}")
+                            if (currentTime >= nextWatering) {
+                                Text("Watering required")
+                            } else {
+                                Text("Watering not yet required")
+                            }
+                        }
                         Button(
-                            onClick = {},
+                            onClick = {onWateredClick(plant)},
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text("Mark as Watered")

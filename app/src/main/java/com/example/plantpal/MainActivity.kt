@@ -126,6 +126,13 @@ class MainActivity : ComponentActivity() {
                                 plants = plants,
                                 onBackClick = {
                                     navController.popBackStack()
+                                },
+                                onWateredClick = { plant ->
+                                    //updates plants last watered date and saves to db
+                                    val updatedPlant = plant.copy(
+                                        lastWatered = System.currentTimeMillis()
+                                    )
+                                    plantViewModel.updatePlant(updatedPlant)
                                 }
                             )
                         }
