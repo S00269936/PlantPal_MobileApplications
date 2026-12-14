@@ -19,6 +19,16 @@ class WateringBackgroundWorker(
     workerParams: WorkerParameters
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
+        //get the preferences for reminders
+        val preferences = applicationContext.getSharedPreferences(
+            "plantpal_settings",
+            Context.MODE_PRIVATE
+        )
+        val remindersEnabled = preferences.getBoolean("reminders_enabled", true)
+        if (!remindersEnabled) {
+            Log.d("WateringWorker", "Watering reminders disabled")
+            return Result.success()
+        }
         val database = PlantPalDB.getDatabase(applicationContext)
         val plantDao = database.plantDao()
         val plants = plantDao.getAllPlants()
