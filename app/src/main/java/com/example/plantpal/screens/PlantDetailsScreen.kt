@@ -11,7 +11,8 @@ import data.Plant
 fun PlantDetailsScreen(
     plant: Plant,
     onBackClick: () -> Unit,
-    onEditClick: () -> Unit
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit
 ){
     Column(
         modifier = Modifier.fillMaxSize()
@@ -41,7 +42,7 @@ fun PlantDetailsScreen(
             modifier = Modifier.fillMaxWidth()
         ) { Text("Edit Plant") }
         Button(
-            onClick = {},
+            onClick = onDeleteClick,
             modifier = Modifier.fillMaxWidth()
         ) { Text("Delete Plant") }
         Button(

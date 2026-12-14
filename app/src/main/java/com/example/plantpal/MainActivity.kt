@@ -79,6 +79,10 @@ class MainActivity : ComponentActivity() {
                                     onEditClick = {
                                         navController.navigate("editplant/${plant.id}")
                                         //navigates to update plant
+                                    },
+                                    onDeleteClick = {
+                                        plantViewModel.deletePlant(plant)
+                                        navController.popBackStack()
                                     }
                                 )
                             }
