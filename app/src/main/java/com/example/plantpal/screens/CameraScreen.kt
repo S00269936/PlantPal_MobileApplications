@@ -25,6 +25,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.draw.clipToBounds
 //lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+//photo capture
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
+//display captured photo
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 
 //taken from CameraX code on moodle
 @Composable
@@ -119,6 +127,50 @@ fun CameraScreen(
                     modifier = Modifier.fillMaxSize()
                 )
             }
+        }
+        //takes a photo if camera permission is granted
+        if (allowed) {
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    message = ""
+                    camera.takePicture(
+                        ContextCompat.getMainExecutor(context),
+                        object : ImageCapture.OnImageCapturedCallback() {
+                            override fun onCaptureSuccess(image: ImageProxy) {
+                                try {
+                                    //converts the captured image to a bitmap
+                                    photo = image.toBitmap()
+                                    message = "Photo captured"
+                                } finally {
+                                    //releases image resources
+                                    image.close()
+                                }
+                            }
+                            //handles errors when taking a photo
+                            override fun onError(exception: ImageCaptureException) {
+                                message = "Photo capture failed"
+                            }
+                        }
+                    )
+                }
+            ) {
+                Text("Take Photo")
+            }
+        }
+        //displays the captured photo if one exists
+        photo?.let { bitmap ->
+            Spacer(
+                modifier = Modifier.height(24.dp)
+            )
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = "Captured photo",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(250.dp)
+            )
         }
         if (message.isNotEmpty()) {
             Text(message)
