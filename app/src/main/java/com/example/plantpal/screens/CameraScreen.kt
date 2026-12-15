@@ -33,6 +33,8 @@ import androidx.camera.core.ImageProxy
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+//fixing photo rotation
+import android.graphics.Matrix
 
 //taken from CameraX code on moodle
 @Composable
@@ -140,7 +142,18 @@ fun CameraScreen(
                             override fun onCaptureSuccess(image: ImageProxy) {
                                 try {
                                     //converts the captured image to a bitmap
-                                    photo = image.toBitmap()
+                                    val bitmap = image.toBitmap()
+                                    //corrects the rotation of the image
+                                    val rotation = image.imageInfo.rotationDegrees
+                                    val matrix = Matrix().apply {
+                                        postRotate(rotation.toFloat())
+                                    }
+                                    //stores the corrected photo
+                                    photo = Bitmap.createBitmap(
+                                        bitmap, 0, 0,
+                                        bitmap.width, bitmap.height, matrix,
+                                        true
+                                    )
                                     message = "Photo captured"
                                 } finally {
                                     //releases image resources
