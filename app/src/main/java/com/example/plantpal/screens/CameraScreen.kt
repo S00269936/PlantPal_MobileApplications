@@ -1,0 +1,133 @@
+package com.example.plantpal.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import android.graphics.Bitmap
+
+//permissions
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+//camera
+import androidx.camera.view.LifecycleCameraController
+//compose context
+import androidx.compose.ui.platform.LocalContext
+//camera preview
+import androidx.camera.view.PreviewView
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.draw.clipToBounds
+//lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+
+//taken from CameraX code on moodle
+@Composable
+fun CameraScreen(
+    onBackClick: () -> Unit
+) {
+    val context = LocalContext.current
+// checks for camera permission
+    var allowed by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+    //stores photos and messages
+    var photo by remember {
+        mutableStateOf<Bitmap?>(null)
+    }
+    var message by remember {
+        mutableStateOf("")
+    }
+    //controller
+    val camera = remember {
+        LifecycleCameraController(context)
+    }
+    //get permission
+    val permission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> allowed = granted
+        if (!granted) {
+            message = "Camera permission denied"
+        } else {
+            message = ""
+        }
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    //connects camera to the lifecycle
+    LaunchedEffect(allowed) {
+        if (allowed) {
+            try {
+                camera.bindToLifecycle(lifecycleOwner)
+                //lifecycle owner instead of this@Main is because
+                //camera is being made in a eperate composable
+            } catch (e: Exception) {
+                message = "Camera unavailable"
+            }
+        }
+    }
+    //stops the camera when leaving the screen
+    DisposableEffect(camera) {
+        onDispose {
+            camera.unbind()
+        }
+    }
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "Plant Camera",
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Text("Take a photograph of your plant")
+        //show button if needed
+        if (!allowed) {
+            Button(
+                onClick = {
+                    permission.launch(Manifest.permission.CAMERA)
+                }
+            ) {
+                Text("Allow Camera")
+            }
+        } else {
+            //displays live camera preview
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(300.dp)
+                    .clipToBounds()
+            ) {
+                AndroidView(
+                    factory = { context ->
+                        PreviewView(context).apply {
+                            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                            controller = camera
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
+        if (message.isNotEmpty()) {
+            Text(message)
+        }
+        Button(
+            onClick = onBackClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Back")
+        }
+    }
+}

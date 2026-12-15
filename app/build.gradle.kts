@@ -65,4 +65,10 @@ dependencies {
 
     //work manager
     implementation(libs.work.runtime.ktx)
+
+    //camera
+    implementation(libs.camera.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
 }

@@ -12,7 +12,8 @@ fun PlantDetailsScreen(
     plant: Plant,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
+    onCameraClick: () -> Unit
 ){
     Column(
         modifier = Modifier.fillMaxSize()
@@ -36,6 +37,13 @@ fun PlantDetailsScreen(
                 Text("Location: ${plant.location}")
                 Text("Watering: Every ${plant.wateringInterval} days")
             }
+        }
+        //navigates to the camera screen
+        Button(
+            onClick = onCameraClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Take Photo")
         }
         Button(
             onClick = onEditClick,

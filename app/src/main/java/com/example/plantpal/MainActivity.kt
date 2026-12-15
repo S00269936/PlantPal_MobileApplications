@@ -31,6 +31,9 @@ import android.Manifest
 import android.os.Build
 import android.content.pm.PackageManager
 
+//camera
+import com.example.plantpal.screens.CameraScreen
+
 class MainActivity : ComponentActivity() {
     private val plantViewModel: PlantViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,6 +111,9 @@ class MainActivity : ComponentActivity() {
                                     onDeleteClick = {
                                         plantViewModel.deletePlant(plant)
                                         navController.popBackStack()
+                                    },
+                                    onCameraClick = {
+                                        navController.navigate("camera")
                                     }
                                 )
                             }
@@ -164,6 +170,12 @@ class MainActivity : ComponentActivity() {
                                 onBackClick = {
                                     navController.popBackStack()
                                 }
+                            )
+                        }
+                        //camera screen navigation
+                        composable("camera") {
+                            CameraScreen(
+                                onBackClick = { navController.popBackStack() }
                             )
                         }
                     }

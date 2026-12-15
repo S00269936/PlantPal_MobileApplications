@@ -2,7 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!--notif permission -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!--allows app to use camera-->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!--allows app to be used on device with no camera, week10-->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
