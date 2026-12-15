@@ -11,7 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Plant::class],
-    version = 2, //update every time we make changes to db
+    version = 3, //update every time we make changes to db
     exportSchema = false
 )
 abstract class PlantPalDB : RoomDatabase() {
@@ -27,7 +27,7 @@ abstract class PlantPalDB : RoomDatabase() {
                     context.applicationContext,
                     PlantPalDB::class.java,
                     "plant_database"
-                ).addMigrations(MIGRATION_1_2)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build().also {
                     INSTANCE = it
                 }
@@ -37,6 +37,12 @@ abstract class PlantPalDB : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 //add lastWatered row without deleting any existing plants
                 db.execSQL("ALTER TABLE plants ADD COLUMN lastWatered INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+        //adds photo path to the plants table
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE plants ADD COLUMN photoPath TEXT")
             }
         }
     }

@@ -11,7 +11,8 @@ data class Plant(
     val species: String,
     val location: String,
     val wateringInterval: Int,
-    val lastWatered: Long = 0L
+    val lastWatered: Long = 0L,
     //long stores the date in milliseconds
     //0L means no recorded date
+    val photoPath: String? = null
 )

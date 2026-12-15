@@ -113,7 +113,7 @@ class MainActivity : ComponentActivity() {
                                         navController.popBackStack()
                                     },
                                     onCameraClick = {
-                                        navController.navigate("camera")
+                                        navController.navigate("camera/${plant.id}")
                                     }
                                 )
                             }
@@ -173,10 +173,20 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         //camera screen navigation
-                        composable("camera") {
-                            CameraScreen(
-                                onBackClick = { navController.popBackStack() }
-                            )
+                        composable("camera/{id}") { backStackEntry ->
+                            val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
+                            val plant = plants.find { it.id == id }
+                            if (plant != null) {
+                                CameraScreen(
+                                    onBackClick = { navController.popBackStack() },
+                                    onSavePhoto = { path ->
+                                        //updates the plant with the saved photo path
+                                        val updatedPlant = plant.copy(photoPath = path)
+                                        plantViewModel.updatePlant(updatedPlant)
+                                        navController.popBackStack()
+                                    }
+                                )
+                            }
                         }
                     }
                 }

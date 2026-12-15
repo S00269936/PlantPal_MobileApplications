@@ -35,11 +35,19 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 //fixing photo rotation
 import android.graphics.Matrix
+//photo storage
+//sources
+//https://developer.android.com/training/data-storage/app-specific
+//https://developer.android.com/reference/java/io/FileOutputStream
+import android.content.Context
+import java.io.File
+import java.io.FileOutputStream
 
 //taken from CameraX code on moodle
 @Composable
 fun CameraScreen(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onSavePhoto: (String) -> Unit
 ) {
     val context = LocalContext.current
 // checks for camera permission
@@ -56,6 +64,10 @@ fun CameraScreen(
         mutableStateOf<Bitmap?>(null)
     }
     var message by remember {
+        mutableStateOf("")
+    }
+    //stores the location of the saved photo
+    var photoPath by remember {
         mutableStateOf("")
     }
     //controller
@@ -172,18 +184,34 @@ fun CameraScreen(
             }
         }
         //displays the captured photo if one exists
+        //displays the captured photo if one exists
         photo?.let { bitmap ->
             Spacer(
                 modifier = Modifier.height(24.dp)
             )
             Image(
                 bitmap = bitmap.asImageBitmap(),
-                contentDescription = "Captured photo",
+                contentDescription = "Captured Photo",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(250.dp)
             )
+            //saves the captured photo to internal storage
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    try {
+                        photoPath = savePhoto(context, bitmap)
+                        message = "Photo saved"
+                        onSavePhoto(photoPath)
+                    } catch (e: Exception) {
+                        message = "Failed to save photo"
+                    }
+                }
+            ) {
+                Text("Save Photo")
+            }
         }
         if (message.isNotEmpty()) {
             Text(message)
@@ -195,4 +223,23 @@ fun CameraScreen(
             Text("Back")
         }
     }
+}
+//based on Android documentation for app specific storage
+//and bitmap compression, saves the captured photo as a jpeg
+//and returns the file path for use with the room database
+//https://developer.android.com/training/data-storage/app-specific
+//https://developer.android.com/reference/android/graphics/Bitmap
+//gpt helped with this step
+//saves the captured photo to storage
+private fun savePhoto(context: Context, bitmap: Bitmap): String {
+    //creates the file
+    val file = File(context.filesDir, "plant_${System.currentTimeMillis()}.jpg")
+    //writes to file, like stream reader also compresses
+    FileOutputStream(file).use { output ->
+        //saves as jpeg, quality 90/100, output is where data goes
+        if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output)) {
+            throw java.io.IOException("Failed to save photo")
+        }
+    }
+    return file.absolutePath
 }
