@@ -22,12 +22,13 @@ fun EnvironmentScreen(
     val context = LocalContext.current
     //gets access to the devices sensors
     val manager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    //stores the latest sensor readings
+    //stores the current x acceleration
     var movement by remember {
-        mutableStateOf("Waiting...")
+        mutableStateOf<Float?>(null)
     }
     var light by remember {
-        mutableStateOf("Waiting...")
+        //using float as i don't want 100 decimals
+        mutableStateOf<Float?>(null)
     }
     //sets up the sensor listeners
     DisposableEffect(Unit) {
@@ -37,10 +38,12 @@ fun EnvironmentScreen(
                 //checks which sensor sent the reading
                 when (event.sensor.type) {
                     Sensor.TYPE_ACCELEROMETER -> {
-                        movement = "${event.values[0]} m/s²"
+                        //stores movement value
+                        movement = event.values[0]
                     }
                     Sensor.TYPE_LIGHT -> {
-                        light = "${event.values[0]} lux"
+                        //storing the light value
+                        light = event.values[0]
                     }
                 }
             }
@@ -67,43 +70,18 @@ fun EnvironmentScreen(
             manager.unregisterListener(listener)
         }
     }
-    //sets up the sensor listeners
-    DisposableEffect(Unit) {
-        //creates one listener for both sensors
-        val listener = object : SensorEventListener {
-            override fun onSensorChanged(event: SensorEvent) {
-                //checks which sensor sent the reading
-                when (event.sensor.type) {
-                    Sensor.TYPE_ACCELEROMETER -> {
-                        movement = "${event.values[0]} m/s²"
-                    }
-                    Sensor.TYPE_LIGHT -> {
-                        light = "${event.values[0]} lux"
-                    }
-                }
-            }
-            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-        }
-        //registers the accelerometer
-        manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensor ->
-            manager.registerListener(
-                listener,
-                sensor,
-                SensorManager.SENSOR_DELAY_NORMAL
-            )
-        }
-        //registers the light sensor
-        manager.getDefaultSensor(Sensor.TYPE_LIGHT)?.let { sensor ->
-            manager.registerListener(
-                listener,
-                sensor,
-                SensorManager.SENSOR_DELAY_NORMAL
-            )
-        }
-        //stops listening when leaving the screen
-        onDispose {
-            manager.unregisterListener(listener)
-        }
+    //advice options for light levels
+    val lightAdvice = when {
+        light == null -> "Waiting for light reading."
+        light!! < 100 -> "Low light. Place in a brighter area."
+        light!! < 1000 -> "Goldilocks, this should be fine."
+        else -> "Bright light. Gizmo doesn't like bright lights!."
+    }
+    //provides device positioning advice
+    val movementAdvice = when {
+        movement == null -> "Waiting for movement reading."
+        movement!! > 3 || movement!! < -3 -> "Hold your phone level."
+        else -> "This is fine."
     }
     val preferences = context.getSharedPreferences("plantpal_settings", Context.MODE_PRIVATE)
     var remindersEnabled by remember {
@@ -123,7 +101,10 @@ fun EnvironmentScreen(
                     text = "Light Sensor",
                     style = MaterialTheme.typography.titleLarge
                 )
-                Text("Light level: $light")
+                Text("Light level: ${light?.let { "$it lux" } ?: "Waiting for light reading"}")
+                Spacer(modifier = Modifier.height(8.dp))
+                //calls the advice from above
+                Text(lightAdvice)
             }
         }
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -132,7 +113,10 @@ fun EnvironmentScreen(
                     text = "Motion Sensor",
                     style = MaterialTheme.typography.titleLarge
                 )
-                Text("Accelerometer (X): $movement")
+                Text("Accelerometer (X): ${movement?.let { "$it m/s²" } ?: "Waiting for movement"}")
+                Spacer(modifier = Modifier.height(8.dp))
+                //calls advice
+                Text(movementAdvice)
             }
         }
         Card(
