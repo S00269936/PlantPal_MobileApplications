@@ -8,6 +8,11 @@ import androidx.compose.ui.unit.dp
 //reminder
 import android.content.Context
 import androidx.compose.ui.platform.LocalContext
+//sensors
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 
 @Composable
 fun EnvironmentScreen(
@@ -15,6 +20,91 @@ fun EnvironmentScreen(
 ) {
     // Retrieves the saved watering reminder preference.
     val context = LocalContext.current
+    //gets access to the devices sensors
+    val manager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    //stores the latest sensor readings
+    var movement by remember {
+        mutableStateOf("Waiting...")
+    }
+    var light by remember {
+        mutableStateOf("Waiting...")
+    }
+    //sets up the sensor listeners
+    DisposableEffect(Unit) {
+        //creates one listener for both sensors
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                //checks which sensor sent the reading
+                when (event.sensor.type) {
+                    Sensor.TYPE_ACCELEROMETER -> {
+                        movement = "${event.values[0]} m/s²"
+                    }
+                    Sensor.TYPE_LIGHT -> {
+                        light = "${event.values[0]} lux"
+                    }
+                }
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        //registers the accelerometer
+        manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensor ->
+            manager.registerListener(
+                listener,
+                sensor,
+                SensorManager.SENSOR_DELAY_NORMAL
+            )
+        }
+        //registers the light sensor
+        manager.getDefaultSensor(Sensor.TYPE_LIGHT)?.let { sensor ->
+            manager.registerListener(
+                listener,
+                sensor,
+                SensorManager.SENSOR_DELAY_NORMAL
+            )
+        }
+        //stops listening when leaving the screen
+        onDispose {
+            manager.unregisterListener(listener)
+        }
+    }
+    //sets up the sensor listeners
+    DisposableEffect(Unit) {
+        //creates one listener for both sensors
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                //checks which sensor sent the reading
+                when (event.sensor.type) {
+                    Sensor.TYPE_ACCELEROMETER -> {
+                        movement = "${event.values[0]} m/s²"
+                    }
+                    Sensor.TYPE_LIGHT -> {
+                        light = "${event.values[0]} lux"
+                    }
+                }
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        //registers the accelerometer
+        manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensor ->
+            manager.registerListener(
+                listener,
+                sensor,
+                SensorManager.SENSOR_DELAY_NORMAL
+            )
+        }
+        //registers the light sensor
+        manager.getDefaultSensor(Sensor.TYPE_LIGHT)?.let { sensor ->
+            manager.registerListener(
+                listener,
+                sensor,
+                SensorManager.SENSOR_DELAY_NORMAL
+            )
+        }
+        //stops listening when leaving the screen
+        onDispose {
+            manager.unregisterListener(listener)
+        }
+    }
     val preferences = context.getSharedPreferences("plantpal_settings", Context.MODE_PRIVATE)
     var remindersEnabled by remember {
         mutableStateOf(preferences.getBoolean("reminders_enabled", true))
@@ -33,7 +123,7 @@ fun EnvironmentScreen(
                     text = "Light Sensor",
                     style = MaterialTheme.typography.titleLarge
                 )
-                Text("Light level: not available")
+                Text("Light level: $light")
             }
         }
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -42,7 +132,7 @@ fun EnvironmentScreen(
                     text = "Motion Sensor",
                     style = MaterialTheme.typography.titleLarge
                 )
-                Text("Motion detected: not available")
+                Text("Accelerometer (X): $movement")
             }
         }
         Card(
