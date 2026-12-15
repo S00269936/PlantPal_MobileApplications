@@ -6,6 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import data.Plant
+//display saved photo
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.runtime.remember
 
 @Composable
 fun PlantDetailsScreen(
@@ -24,6 +30,24 @@ fun PlantDetailsScreen(
             text = "Plant Details",
             style = MaterialTheme.typography.headlineMedium
         )
+        //displays the saved photo if one exists
+        plant.photoPath?.let { path ->
+            val bitmap = remember(path) {
+                BitmapFactory.decodeFile(path)
+                //https://developer.android.com/reference/android/graphics/BitmapFactory
+                //decodes the image from the path or return null
+            }
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = "Plant Photo",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(250.dp)
+                )
+            }
+        }
         Card(
             modifier = Modifier.fillMaxWidth()
         ) {
