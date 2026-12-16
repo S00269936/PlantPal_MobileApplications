@@ -21,18 +21,18 @@ import com.example.plantpal.screens.EnvironmentScreen
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-
 //background worker
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-
 //notifcations
 import android.Manifest
 import android.os.Build
 import android.content.pm.PackageManager
-
 //camera
 import com.example.plantpal.screens.CameraScreen
+//nav testing
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
 
 class MainActivity : ComponentActivity() {
     private val plantViewModel: PlantViewModel by viewModels()
@@ -56,139 +56,147 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PlantPalTheme {
-                val navController = rememberNavController()
-                val plants by plantViewModel.plants.collectAsStateWithLifecycle()
-                Scaffold(
-                    modifier = Modifier.fillMaxSize()
-                ) { innerPadding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = "dashboard",
-                        modifier = Modifier.padding(innerPadding)
-                    ) {
-                        composable("dashboard") {
-                            DashboardScreen(
-                                //pass the plants from MyPlantsScreen
-                                plants = plants,
-                                onMyPlantsClick = {
-                                    navController.navigate("myplants")
-                                },
-                                onScheduleClick = {
-                                    navController.navigate("careschedule")
-                                },
-                                onEnvironmentClick = {
-                                    navController.navigate("environment")
-                                }
-                            )
-                        }
-                        composable("myplants") {
-                            MyPlantsScreen(
-                                plants = plants, //passes list from viewmodel
-                                onBackClick = {
-                                    navController.popBackStack()
-                                },
-                                onPlantClick = { id ->
-                                    navController.navigate("plantdetails/$id")
-                                    //passes id to get specific plant deets
-                                },
-                                onAddPlantClick = {
-                                    navController.navigate("plantform")
-                                }
-                            )
-                        }
-                        composable("plantdetails/{id}") { backStackEntry ->
-                            val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
-                            //will be plant id or null
-                            val plant = plants.find { it.id == id }
-                            if (plant != null) {
-                                PlantDetailsScreen(
-                                    plant = plant, onBackClick = {
-                                        navController.popBackStack() },
-                                    onEditClick = {
-                                        navController.navigate("editplant/${plant.id}")
-                                        //navigates to update plant
-                                    },
-                                    onDeleteClick = {
-                                        plantViewModel.deletePlant(plant)
-                                        navController.popBackStack()
-                                    },
-                                    onCameraClick = {
-                                        navController.navigate("camera/${plant.id}")
-                                    }
-                                )
-                            }
-                        }
-                        composable("editplant/{id}") { backStackEntry ->
-                            val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
-                            val plant = plants.find { it.id == id }
-                            if (plant != null) {
-                                PlantFormScreen(
-                                    plant = plant, onBackClick = {
-                                        navController.popBackStack() },
-                                    onSaveClick = { name, species, location, wateringInterval ->
-                                        val updatedPlant = plant.copy(
-                                            name = name,
-                                            species = species,
-                                            location = location,
-                                            wateringInterval = wateringInterval
-                                        )
-                                        // copies the existing plant with the updated values
-                                        // while keeping its original ID.
-                                        plantViewModel.updatePlant(updatedPlant)
-                                        navController.popBackStack()
-                                    }
-                                )
-                            }
-                        }
-                        composable("plantform") {
-                            PlantFormScreen(
-                                onBackClick = {
-                                    navController.popBackStack() },
-                                onSaveClick = { name, species, location, wateringInterval ->
-                                    plantViewModel.addPlant(name, species, location, wateringInterval)
-                                    navController.popBackStack()
-                                }
-                            )
-                        }
-                        composable("careschedule") {
-                            CareScheduleScreen(
-                                plants = plants,
-                                onBackClick = {
-                                    navController.popBackStack()
-                                },
-                                onWateredClick = { plant ->
-                                    //updates plants last watered date and saves to db
-                                    val updatedPlant = plant.copy(
-                                        lastWatered = System.currentTimeMillis()
-                                    )
-                                    plantViewModel.updatePlant(updatedPlant)
-                                }
-                            )
-                        }
-                        composable("environment") {
-                            EnvironmentScreen(
-                                onBackClick = {
-                                    navController.popBackStack()
-                                }
-                            )
-                        }
-                        //camera screen navigation
-                        composable("camera/{id}") { backStackEntry ->
-                            val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
-                            val plant = plants.find { it.id == id }
-                            if (plant != null) {
-                                CameraScreen(
-                                    onBackClick = { navController.popBackStack() },
-                                    onSavePhoto = { path ->
-                                        //updates the plant with the saved photo path
-                                        val updatedPlant = plant.copy(photoPath = path)
-                                        plantViewModel.updatePlant(updatedPlant)
-                                        navController.popBackStack()
-                                    }
-                                )
-                            }
-                        }
+                PlantPalApp(plantViewModel = plantViewModel)
+            }
+        }
+    }
+}
+
+//separates navigation from main activity to allow for nav testing
+@Composable
+fun PlantPalApp(
+    plantViewModel: PlantViewModel,
+    navController: NavHostController = rememberNavController()
+) {
+    val plants by plantViewModel.plants.collectAsStateWithLifecycle()
+    Scaffold(
+        modifier = Modifier.fillMaxSize()
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = "dashboard",
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable("dashboard") {
+                DashboardScreen(
+                    //pass the plants from MyPlantsScreen
+                    plants = plants,
+                    onMyPlantsClick = {
+                        navController.navigate("myplants")
+                    },
+                    onScheduleClick = {
+                        navController.navigate("careschedule")
+                    },
+                    onEnvironmentClick = {
+                        navController.navigate("environment")
                     }
+                )
+            }
+            composable("myplants") {
+                MyPlantsScreen(
+                    plants = plants, //passes list from viewmodel
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onPlantClick = { id ->
+                        navController.navigate("plantdetails/$id")
+                        //passes id to get specific plant deets
+                    },
+                    onAddPlantClick = {
+                        navController.navigate("plantform")
+                    }
+                )
+            }
+            composable("plantdetails/{id}") { backStackEntry ->
+                val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
+                //will be plant id or null
+                val plant = plants.find { it.id == id }
+                if (plant != null) {
+                    PlantDetailsScreen(
+                        plant = plant, onBackClick = {
+                            navController.popBackStack() },
+                        onEditClick = {
+                            navController.navigate("editplant/${plant.id}")
+                            //navigates to update plant
+                        },
+                        onDeleteClick = {
+                            plantViewModel.deletePlant(plant)
+                            navController.popBackStack()
+                        },
+                        onCameraClick = {
+                            navController.navigate("camera/${plant.id}")
+                        }
+                    )
+                }
+            }
+            composable("editplant/{id}") { backStackEntry ->
+                val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
+                val plant = plants.find { it.id == id }
+                if (plant != null) {
+                    PlantFormScreen(
+                        plant = plant, onBackClick = {
+                            navController.popBackStack() },
+                        onSaveClick = { name, species, location, wateringInterval ->
+                            val updatedPlant = plant.copy(
+                                name = name,
+                                species = species,
+                                location = location,
+                                wateringInterval = wateringInterval
+                            )
+                            // copies the existing plant with the updated values
+                            // while keeping its original ID.
+                            plantViewModel.updatePlant(updatedPlant)
+                            navController.popBackStack()
+                        }
+                    )
+                }
+            }
+            composable("plantform") {
+                PlantFormScreen(
+                    onBackClick = {
+                        navController.popBackStack() },
+                    onSaveClick = { name, species, location, wateringInterval ->
+                        plantViewModel.addPlant(name, species, location, wateringInterval)
+                        navController.popBackStack()
+                    }
+                )
+            }
+            composable("careschedule") {
+                CareScheduleScreen(
+                    plants = plants,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onWateredClick = { plant ->
+                        //updates plants last watered date and saves to db
+                        val updatedPlant = plant.copy(
+                            lastWatered = System.currentTimeMillis()
+                        )
+                        plantViewModel.updatePlant(updatedPlant)
+                    }
+                )
+            }
+            composable("environment") {
+                EnvironmentScreen(
+                    onBackClick = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+            //camera screen navigation
+            composable("camera/{id}") { backStackEntry ->
+                val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
+                val plant = plants.find { it.id == id }
+                if (plant != null) {
+                    CameraScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onSavePhoto = { path ->
+                            //updates the plant with the saved photo path
+                            val updatedPlant = plant.copy(photoPath = path)
+                            plantViewModel.updatePlant(updatedPlant)
+                            navController.popBackStack()
+                        }
+                    )
                 }
             }
         }
