@@ -14,6 +14,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+//testing
+import androidx.annotation.VisibleForTesting
+
 @Composable
 fun CareScheduleScreen(
     plants: List<Plant>,
@@ -40,7 +43,7 @@ fun CareScheduleScreen(
                 //calculates next watering by adding watering interval in miliseconds
                 //to last watered time
                 //86400000L = 24 hours
-                val nextWatering = plant.lastWatered + (plant.wateringInterval * 86400000L)
+                val nextWatering = calculateNextWatering(plant.lastWatered, plant.wateringInterval)
                 val currentTime = System.currentTimeMillis()
                 val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                 Card(
@@ -84,4 +87,9 @@ fun CareScheduleScreen(
             Text("Back to Dashboard")
         }
     }
+}
+//calculates the next watering date
+@VisibleForTesting
+internal fun calculateNextWatering(lastWatered: Long, wateringInterval: Int): Long {
+    return lastWatered + (wateringInterval * 86400000L)
 }
