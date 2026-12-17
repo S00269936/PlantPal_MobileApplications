@@ -33,9 +33,14 @@ import com.example.plantpal.screens.CameraScreen
 //nav testing
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+//adaptive layouts
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 
 class MainActivity : ComponentActivity() {
     private val plantViewModel: PlantViewModel by viewModels()
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         //creates and sets a one time background watering check
         //update it's working :D
@@ -56,7 +61,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PlantPalTheme {
-                PlantPalApp(plantViewModel = plantViewModel)
+                //calculates the available window size
+                val windowSize = calculateWindowSizeClass(this)
+                PlantPalApp(
+                    plantViewModel = plantViewModel,
+                    windowSize = windowSize.widthSizeClass
+                )
             }
         }
     }
@@ -66,9 +76,17 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PlantPalApp(
     plantViewModel: PlantViewModel,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    windowSize: WindowWidthSizeClass = WindowWidthSizeClass.Compact
 ) {
     val plants by plantViewModel.plants.collectAsStateWithLifecycle()
+    //determines whether to display the wider layout
+    val useWideLayout = when (windowSize) {
+        WindowWidthSizeClass.Compact -> false
+        WindowWidthSizeClass.Medium -> true
+        WindowWidthSizeClass.Expanded -> true
+        else -> false
+    }
     Scaffold(
         modifier = Modifier.fillMaxSize()
     ) { innerPadding ->
@@ -89,7 +107,8 @@ fun PlantPalApp(
                     },
                     onEnvironmentClick = {
                         navController.navigate("environment")
-                    }
+                    },
+                    useWideLayout = useWideLayout
                 )
             }
             composable("myplants") {
@@ -104,7 +123,8 @@ fun PlantPalApp(
                     },
                     onAddPlantClick = {
                         navController.navigate("plantform")
-                    }
+                    },
+                    useWideLayout = useWideLayout
                 )
             }
             composable("plantdetails/{id}") { backStackEntry ->
@@ -189,7 +209,8 @@ fun PlantPalApp(
                 val plant = plants.find { it.id == id }
                 if (plant != null) {
                     CameraScreen(
-                        onBackClick = { navController.popBackStack() },
+                        onBackClick = {
+                            navController.popBackStack() },
                         onSavePhoto = { path ->
                             //updates the plant with the saved photo path
                             val updatedPlant = plant.copy(photoPath = path)

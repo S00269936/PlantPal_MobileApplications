@@ -1,21 +1,26 @@
 package com.example.plantpal.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import data.Plant
+//adaptive layout
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.items
 
 @Composable
 fun MyPlantsScreen(
     plants: List<Plant>,
     onBackClick: () -> Unit,
     onPlantClick: (Int) -> Unit,
-    onAddPlantClick: () -> Unit
+    onAddPlantClick: () -> Unit,
+    useWideLayout: Boolean = false
 ){
+    //determines the number of columns
+    val columns = if (useWideLayout) 2 else 1
     Column(modifier = Modifier.fillMaxSize()
         .padding(16.dp)) {
         Text(text = "My Plants",
@@ -26,9 +31,12 @@ fun MyPlantsScreen(
             modifier = Modifier.fillMaxWidth()
         ) {Text("Add New Plant") }
         Spacer(modifier = Modifier.height(16.dp))
-        LazyColumn(
+        //displays plants in one or two columns
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.weight(1f)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(plants) { plant ->
                 Card(

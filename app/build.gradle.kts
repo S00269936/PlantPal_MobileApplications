@@ -74,4 +74,7 @@ dependencies {
 
     //nav testing
     androidTestImplementation(libs.androidx.navigation.testing)
+
+    //adaptive layouts
+    implementation(libs.androidx.material3.windowsizeclass)
 }
