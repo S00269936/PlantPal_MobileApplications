@@ -209,7 +209,8 @@ fun PlantPalApp(
                 EnvironmentScreen(
                     onBackClick = {
                         navController.popBackStack()
-                    }
+                    },
+                    useWideLayout = useWideLayout
                 )
             }
             //camera screen navigation
@@ -219,13 +220,15 @@ fun PlantPalApp(
                 if (plant != null) {
                     CameraScreen(
                         onBackClick = {
-                            navController.popBackStack() },
+                            navController.popBackStack()
+                        },
                         onSavePhoto = { path ->
                             //updates the plant with the saved photo path
                             val updatedPlant = plant.copy(photoPath = path)
                             plantViewModel.updatePlant(updatedPlant)
                             navController.popBackStack()
-                        }
+                        },
+                        useWideLayout = useWideLayout
                     )
                 }
             }

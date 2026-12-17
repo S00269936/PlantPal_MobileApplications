@@ -8,7 +8,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import android.graphics.Bitmap
-
 //permissions
 import android.Manifest
 import android.content.pm.PackageManager
@@ -47,10 +46,11 @@ import java.io.FileOutputStream
 @Composable
 fun CameraScreen(
     onBackClick: () -> Unit,
-    onSavePhoto: (String) -> Unit
+    onSavePhoto: (String) -> Unit,
+    useWideLayout: Boolean = false
 ) {
     val context = LocalContext.current
-// checks for camera permission
+    //checks for camera permission
     var allowed by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(
@@ -77,7 +77,8 @@ fun CameraScreen(
     //get permission
     val permission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted -> allowed = granted
+    ) { granted ->
+        allowed = granted
         if (!granted) {
             message = "Camera permission denied"
         } else {
@@ -91,7 +92,7 @@ fun CameraScreen(
             try {
                 camera.bindToLifecycle(lifecycleOwner)
                 //lifecycle owner instead of this@Main is because
-                //camera is being made in a eperate composable
+                //camera is being made in a separate composable
             } catch (e: Exception) {
                 message = "Camera unavailable"
             }
@@ -124,93 +125,71 @@ fun CameraScreen(
                 Text("Allow Camera")
             }
         } else {
-            //displays live camera preview
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(300.dp)
-                    .clipToBounds()
-            ) {
-                AndroidView(
-                    factory = { context ->
-                        PreviewView(context).apply {
-                            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-                            controller = camera
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-        }
-        //takes a photo if camera permission is granted
-        if (allowed) {
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    message = ""
-                    camera.takePicture(
-                        ContextCompat.getMainExecutor(context),
-                        object : ImageCapture.OnImageCapturedCallback() {
-                            override fun onCaptureSuccess(image: ImageProxy) {
-                                try {
-                                    //converts the captured image to a bitmap
-                                    val bitmap = image.toBitmap()
-                                    //corrects the rotation of the image
-                                    val rotation = image.imageInfo.rotationDegrees
-                                    val matrix = Matrix().apply {
-                                        postRotate(rotation.toFloat())
+            //displays the wider camera layout
+            if (useWideLayout) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    //displays the camera on the left
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        CameraPreview(camera = camera)
+                        CaptureButton(
+                            camera = camera,
+                            context = context,
+                            onPhotoCaptured = { photo = it },
+                            onMessage = { message = it }
+                        )
+                    }
+                    //displays the captured photo on the right
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        photo?.let { bitmap ->
+                            CapturedPhoto(
+                                bitmap = bitmap,
+                                onSaveClick = {
+                                    try {
+                                        photoPath = savePhoto(context, bitmap)
+                                        message = "Photo saved"
+                                        onSavePhoto(photoPath)
+                                    } catch (e: Exception) {
+                                        message = "Failed to save photo"
                                     }
-                                    //stores the corrected photo
-                                    photo = Bitmap.createBitmap(
-                                        bitmap, 0, 0,
-                                        bitmap.width, bitmap.height, matrix,
-                                        true
-                                    )
-                                    message = "Photo captured"
-                                } finally {
-                                    //releases image resources
-                                    image.close()
                                 }
-                            }
-                            //handles errors when taking a photo
-                            override fun onError(exception: ImageCaptureException) {
-                                message = "Photo capture failed"
+                            )
+                        } ?: Text("No photo captured yet")
+                    }
+                }
+            } else {
+                //displays the original compact layout
+                CameraPreview(camera = camera)
+                CaptureButton(
+                    camera = camera,
+                    context = context,
+                    onPhotoCaptured = { photo = it },
+                    onMessage = { message = it }
+                )
+                //displays the captured photo if one exists
+                photo?.let { bitmap ->
+                    Spacer(modifier = Modifier.height(24.dp))
+                    CapturedPhoto(
+                        bitmap = bitmap,
+                        onSaveClick = {
+                            try {
+                                photoPath = savePhoto(context, bitmap)
+                                message = "Photo saved"
+                                onSavePhoto(photoPath)
+                            } catch (e: Exception) {
+                                message = "Failed to save photo"
                             }
                         }
                     )
                 }
-            ) {
-                Text("Take Photo")
-            }
-        }
-        //displays the captured photo if one exists
-        //displays the captured photo if one exists
-        photo?.let { bitmap ->
-            Spacer(
-                modifier = Modifier.height(24.dp)
-            )
-            Image(
-                bitmap = bitmap.asImageBitmap(),
-                contentDescription = "Captured Photo",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(250.dp)
-            )
-            //saves the captured photo to internal storage
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    try {
-                        photoPath = savePhoto(context, bitmap)
-                        message = "Photo saved"
-                        onSavePhoto(photoPath)
-                    } catch (e: Exception) {
-                        message = "Failed to save photo"
-                    }
-                }
-            ) {
-                Text("Save Photo")
             }
         }
         if (message.isNotEmpty()) {
@@ -224,6 +203,98 @@ fun CameraScreen(
         }
     }
 }
+
+//displays live camera preview
+@Composable
+private fun CameraPreview(camera: LifecycleCameraController) {
+    Box(
+        modifier = Modifier.fillMaxWidth()
+            .height(300.dp)
+            .clipToBounds()
+    ) {
+        AndroidView(
+            factory = { context ->
+                PreviewView(context).apply {
+                    implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                    controller = camera
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+//takes a photo
+@Composable
+private fun CaptureButton(
+    camera: LifecycleCameraController,
+    context: Context,
+    onPhotoCaptured: (Bitmap) -> Unit,
+    onMessage: (String) -> Unit
+) {
+    Button(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = {
+            onMessage("")
+            camera.takePicture(
+                ContextCompat.getMainExecutor(context),
+                object : ImageCapture.OnImageCapturedCallback() {
+                    override fun onCaptureSuccess(image: ImageProxy) {
+                        try {
+                            //converts the captured image to a bitmap
+                            val bitmap = image.toBitmap()
+                            //corrects the rotation of the image
+                            val rotation = image.imageInfo.rotationDegrees
+                            val matrix = Matrix().apply {
+                                postRotate(rotation.toFloat())
+                            }
+                            //stores the corrected photo
+                            val correctedPhoto = Bitmap.createBitmap(
+                                bitmap, 0, 0,
+                                bitmap.width, bitmap.height, matrix,
+                                true
+                            )
+                            onPhotoCaptured(correctedPhoto)
+                            onMessage("Photo captured")
+                        } finally {
+                            //releases image resources
+                            image.close()
+                        }
+                    }
+                    //handles errors when taking a photo
+                    override fun onError(exception: ImageCaptureException) {
+                        onMessage("Photo capture failed")
+                    }
+                }
+            )
+        }
+    ) {
+        Text("Take Photo")
+    }
+}
+
+//displays the captured photo and save button
+@Composable
+private fun CapturedPhoto(
+    bitmap: Bitmap,
+    onSaveClick: () -> Unit
+) {
+    Image(
+        bitmap = bitmap.asImageBitmap(),
+        contentDescription = "Captured Photo",
+        contentScale = ContentScale.Fit,
+        modifier = Modifier.fillMaxWidth()
+            .height(250.dp)
+    )
+    //saves the captured photo to internal storage
+    Button(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onSaveClick
+    ) {
+        Text("Save Photo")
+    }
+}
+
 //based on Android documentation for app specific storage
 //and bitmap compression, saves the captured photo as a jpeg
 //and returns the file path for use with the room database

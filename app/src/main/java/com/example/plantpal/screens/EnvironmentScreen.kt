@@ -13,10 +13,14 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+//allows scrolling
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 @Composable
 fun EnvironmentScreen(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    useWideLayout: Boolean = false
 ) {
     // Retrieves the saved watering reminder preference.
     val context = LocalContext.current
@@ -88,35 +92,71 @@ fun EnvironmentScreen(
         mutableStateOf(preferences.getBoolean("reminders_enabled", true))
     }
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
             text = "Environment & Settings",
             style = MaterialTheme.typography.headlineMedium
         )
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Light Sensor",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text("Light level: ${light?.let { "$it lux" } ?: "Waiting for light reading"}")
-                Spacer(modifier = Modifier.height(8.dp))
-                //calls the advice from above
-                Text(lightAdvice)
+        //displays the sensor cards beside each other
+        if (useWideLayout) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Card(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Light Sensor",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Text("Light level: ${light?.let { "$it lux" } ?: "Waiting for light reading"}")
+                        Spacer(modifier = Modifier.height(8.dp))
+                        //calls the advice from above
+                        Text(lightAdvice)
+                    }
+                }
+                Card(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Motion Sensor",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Text("Accelerometer (X): ${movement?.let { "$it m/s²" } ?: "Waiting for movement"}")
+                        Spacer(modifier = Modifier.height(8.dp))
+                        //calls advice
+                        Text(movementAdvice)
+                    }
+                }
             }
-        }
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Motion Sensor",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text("Accelerometer (X): ${movement?.let { "$it m/s²" } ?: "Waiting for movement"}")
-                Spacer(modifier = Modifier.height(8.dp))
-                //calls advice
-                Text(movementAdvice)
+        } else {
+            //displays the original compact layout
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Light Sensor",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Text("Light level: ${light?.let { "$it lux" } ?: "Waiting for light reading"}")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    //calls the advice from above
+                    Text(lightAdvice)
+                }
+            }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Motion Sensor",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Text("Accelerometer (X): ${movement?.let { "$it m/s²" } ?: "Waiting for movement"}")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    //calls advice
+                    Text(movementAdvice)
+                }
             }
         }
         Card(
