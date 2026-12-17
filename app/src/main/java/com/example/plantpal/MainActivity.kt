@@ -133,8 +133,10 @@ fun PlantPalApp(
                 val plant = plants.find { it.id == id }
                 if (plant != null) {
                     PlantDetailsScreen(
-                        plant = plant, onBackClick = {
-                            navController.popBackStack() },
+                        plant = plant,
+                        onBackClick = {
+                            navController.popBackStack()
+                        },
                         onEditClick = {
                             navController.navigate("editplant/${plant.id}")
                             //navigates to update plant
@@ -145,7 +147,8 @@ fun PlantPalApp(
                         },
                         onCameraClick = {
                             navController.navigate("camera/${plant.id}")
-                        }
+                        },
+                        useWideLayout = useWideLayout
                     )
                 }
             }
@@ -154,8 +157,10 @@ fun PlantPalApp(
                 val plant = plants.find { it.id == id }
                 if (plant != null) {
                     PlantFormScreen(
-                        plant = plant, onBackClick = {
-                            navController.popBackStack() },
+                        plant = plant,
+                        onBackClick = {
+                            navController.popBackStack()
+                        },
                         onSaveClick = { name, species, location, wateringInterval ->
                             val updatedPlant = plant.copy(
                                 name = name,
@@ -167,18 +172,21 @@ fun PlantPalApp(
                             // while keeping its original ID.
                             plantViewModel.updatePlant(updatedPlant)
                             navController.popBackStack()
-                        }
+                        },
+                        useWideLayout = useWideLayout
                     )
                 }
             }
             composable("plantform") {
                 PlantFormScreen(
                     onBackClick = {
-                        navController.popBackStack() },
+                        navController.popBackStack()
+                    },
                     onSaveClick = { name, species, location, wateringInterval ->
                         plantViewModel.addPlant(name, species, location, wateringInterval)
                         navController.popBackStack()
-                    }
+                    },
+                    useWideLayout = useWideLayout
                 )
             }
             composable("careschedule") {
@@ -193,7 +201,8 @@ fun PlantPalApp(
                             lastWatered = System.currentTimeMillis()
                         )
                         plantViewModel.updatePlant(updatedPlant)
-                    }
+                    },
+                    useWideLayout = useWideLayout
                 )
             }
             composable("environment") {

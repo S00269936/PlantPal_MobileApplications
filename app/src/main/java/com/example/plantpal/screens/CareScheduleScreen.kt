@@ -17,13 +17,20 @@ import java.util.Locale
 //testing
 import androidx.annotation.VisibleForTesting
 
+//adaptive layout
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.items
+
 @Composable
 fun CareScheduleScreen(
     plants: List<Plant>,
     onBackClick: () -> Unit,
-    //passes plant back to main after watered is pressed
-    onWateredClick: (Plant) -> Unit
+    onWateredClick: (Plant) -> Unit,
+    useWideLayout: Boolean = false
 ) {
+    //determines the number of columns
+    val columns = if (useWideLayout) 2 else 1
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -35,9 +42,12 @@ fun CareScheduleScreen(
             style = MaterialTheme.typography.headlineMedium
         )
         Text("Upcoming watering tasks")
-        LazyColumn(
+        //displays watering tasks in one or two columns
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.weight(1f)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(plants) { plant ->
                 //calculates next watering by adding watering interval in miliseconds
