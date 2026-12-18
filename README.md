@@ -166,7 +166,7 @@ Both manual and automated testing were carried out during development.
 
 The wireframes and clickable prototype were created using Penpot.
 
-Prototype link: INSERT PROTOTYPE LINK HERE
+Prototype link: https://design.penpot.app/?screen=viewer&file-id=250bbed6-231d-8173-8009-1cf29770e4a0&page-id=250bbed6-231d-8173-8009-1cf29770e4a1&section=interactions&frame-id=64e8d56f-78a7-8098-8009-1cf571adfb4a&index=0&share-id=ecbd569b-bcfa-409d-973f-512a0e760f4b
 
 ## References
 
